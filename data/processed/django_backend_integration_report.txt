@@ -1,0 +1,146 @@
+================================================================================
+CARIESGUARD AI — DJANGO BACKEND INTEGRATION REPORT
+================================================================================
+
+DATE: November 2026
+MODEL ARTIFACT: models/best_caries_model.joblib (Logistic Regression Pipeline)
+DATASET SOURCE: CDC NHANES 2017-2018 (Cycle J)
+INTEGRATION STATUS: COMPLETE AND FULLY VERIFIED
+
+================================================================================
+1. BACKEND DISCOVERY & ARCHITECTURE
+================================================================================
+
+The existing Django backend for the CariesGuard AI platform was discovered at:
+`E:\Projects\caries detection\predicting_dental_caries`
+
+Backend Structure:
+- Core Project: `predicting_dental_caries/` (settings.py, urls.py, wsgi.py, cors_middleware.py)
+- App 1: `accounts/` (Practitioner authentication, profile models, JWT/session views)
+- App 2: `assessment/` (Child demographics, digital assessment models & intake views)
+- App 3: `prediction/` (Isolated ML service layer, prediction models, views, serializers, tests)
+- Database: SQLite (`db.sqlite3`), migration-managed ORM
+- CORS Support: Configured via `SimpleCorsMiddleware` enabling cross-origin requests from React
+
+API Endpoints:
+- Prediction Inference: `POST /api/predict/`
+- Prediction History: `GET /api/predictions/`
+- Clinician Dashboard: `GET /api/dashboard/`
+- Auth Endpoints: `POST /api/auth/register/`, `POST /api/auth/login/`, `POST /api/auth/logout/`
+- Child / Assessment APIs: `/api/children/`, `/api/assessments/`
+
+================================================================================
+2. TRAINED MODEL VERIFICATION
+================================================================================
+
+Target Model: `E:\Projects\CarriesGuard\models\best_caries_model.joblib`
+- Verification Status: Verified.
+- Pipeline Components:
+  1. `preprocessor`: scikit-learn ColumnTransformer
+     - Numerical Transformer: SimpleImputer(strategy='median') + StandardScaler()
+     - Categorical Transformer: SimpleImputer(strategy='most_frequent') + OneHotEncoder(drop='first', handle_unknown='ignore')
+  2. `classifier`: LogisticRegression(C=0.1, penalty='l2', solver='lbfgs', class_weight='balanced')
+- Required Features (8 total):
+  1. RIDAGEYR (Age in years, continuous)
+  2. RIAGENDR (Gender, 1=Male, 2=Female)
+  3. DMDHHSIZ (Household size, 1-7+)
+  4. INDFMPIR (Poverty income ratio, continuous 0.0-5.0)
+  5. OHQ030 (Time since last dental visit, 1-7, 77, 99)
+  6. OHQ033 (Reason for last dental visit, 1-5, 7, 9, NaN)
+  7. OHQ770 (Inability to get dental care past year, 1=Yes, 2=No, NaN)
+  8. OHQ845 (Self-rated condition of teeth/gums, 1=Excellent to 5=Poor)
+- Model Caching: Singleton in-memory cache implemented in `prediction/services.py` (`load_ml_model()`)
+  to ensure the 12MB model is loaded once upon first invocation and reused without disk reload overhead.
+
+================================================================================
+3. API ENHANCEMENT & PREPROCESSING INTEGRATION
+================================================================================
+
+The existing `/api/predict/` endpoint was updated in-place without altering other subsystems:
+- Payload Handling:
+  Supports direct NHANES feature schema (`RIDAGEYR`, `RIAGENDR`, `DMDHHSIZ`, `INDFMPIR`, `OHQ030`, `OHQ033`, `OHQ770`, `OHQ845`)
+  as well as friendly aliases (`age`, `gender`, `household_size`, `poverty_ratio`, `last_dental_visit`, `oral_health_rating`).
+- Missing Value Handling:
+  Preserves structural skip logic (e.g. `OHQ030 == 7` skips `OHQ033` and `OHQ770` as NaN).
+  Converts missing feature representations to JSON-compliant `null` values in response metadata.
+- Authentication Flexibility:
+  `PredictView` permits unauthenticated public screening requests while automatically linking and
+  persisting `Assessment` and `Prediction` records in the database when authenticated sessions are present.
+
+================================================================================
+4. SCIENTIFIC & SAFETY COMPLIANCE (STEP 4)
+================================================================================
+
+Every prediction response strictly complies with healthcare clinical AI safety protocols:
+- The output is explicitly framed as a research-based screening estimate of existing untreated coronal caries.
+- It is NOT described as a prediction of future cavities.
+- It is NOT presented as a confirmed dental diagnosis.
+- Standardized safety payload attached to every API response:
+  {
+    "screening_notice": "This output is a research-based screening estimate identifying patterns associated with existing untreated coronal caries in NHANES 2017-2018 survey data.",
+    "not_a_diagnosis": "This is NOT a prediction of future cavities and NOT a confirmed dental diagnosis.",
+    "clinical_guidance": "This screening tool does not replace professional clinical evaluation, tactile probing, or radiographic assessment by a licensed dentist.",
+    "model_limitations": "The statistical classification model operates with recognized statistical limitations and may yield false positive or false negative results."
+  }
+
+================================================================================
+5. FILES MODIFIED
+================================================================================
+
+1. `E:\Projects\caries detection\predicting_dental_caries\prediction\services.py`
+   - Added candidate model path discovery (including `E:\Projects\CarriesGuard\models\best_caries_model.joblib`).
+   - Implemented singleton model caching (`_CACHED_MODEL`).
+   - Implemented feature extraction and normalization matching the 8 training features.
+   - Connected `model.predict()` and `model.predict_proba()` pipelines.
+   - Integrated clinical risk factor extraction, recommendation generation, and safety disclaimers.
+
+2. `E:\Projects\caries detection\predicting_dental_caries\prediction\serializers.py`
+   - Updated `DirectPredictRequestSerializer` to validate both direct 8 NHANES features and friendly aliases.
+
+3. `E:\Projects\caries detection\predicting_dental_caries\prediction\views.py`
+   - Updated `PredictView` to support both public screening and authenticated session persistence.
+   - Enriched response with probabilities, class predictions, risk stratification, factor rationales, and safety disclaimers.
+
+4. `E:\Projects\caries detection\predicting_dental_caries\prediction\tests.py`
+   - Updated test suite covering 8-feature payload, unauthenticated screening, legacy intake compatibility,
+     invalid parameter handling, and history/dashboard endpoints.
+
+================================================================================
+6. TESTS PERFORMED & VERIFICATION RESULTS
+================================================================================
+
+1. Django System Checks:
+   - Command: `python manage.py check`
+   - Result: System check identified no issues (0 silenced). (Exit code 0)
+
+2. Full Test Suite:
+   - Command: `python manage.py test`
+   - Result: 11 of 11 tests passed in 17.9s (Exit code 0).
+   - Apps tested: accounts, assessment, prediction.
+
+3. Prediction App Test Suite:
+   - Command: `python manage.py test prediction`
+   - Result: 5 of 5 tests passed in 10.2s (Exit code 0).
+
+4. Live API Test Cases (via test_backend_integration.py):
+   - Test 1 (Standard NHANES Payload):
+     Input: RIDAGEYR=35, RIAGENDR=1, DMDHHSIZ=4, INDFMPIR=2.1, OHQ030=1, OHQ033=1, OHQ770=2, OHQ845=3
+     Output: Status 200, Predicted Class=0, Probability=0.3718, Risk Score=37%, Label="No Untreated Coronal Caries Identified"
+   - Test 2 (Elevated Clinical Risk Profile):
+     Input: RIDAGEYR=52, RIAGENDR=2, DMDHHSIZ=2, INDFMPIR=0.8, OHQ030=6, OHQ033=3, OHQ770=1, OHQ845=5
+     Output: Status 200, Predicted Class=1, Probability=0.8972, Risk Score=90%, Label="Untreated Coronal Caries Detected", Risk Level=HIGH
+   - Test 3 (Invalid / Out-of-Range Parameter):
+     Input: RIDAGEYR=-5.0 (invalid negative age)
+     Output: Status 400 Bad Request, Validation error details returned correctly.
+   - Test 4 (Clinical Form Backward Compatibility):
+     Input: age='4 Years', gender='Male', hygiene_status='Moderate', sugar_intake='mod'
+     Output: Status 200, Predicted Class=1, Risk Score=50%, Risk Level=MODERATE.
+
+================================================================================
+7. REMAINING ISSUES & NOTES
+================================================================================
+
+- None. All Django integration, validation, and safety requirements are fulfilled.
+- Zero modifications were made to the React frontend or to the trained model artifact.
+================================================================================
+

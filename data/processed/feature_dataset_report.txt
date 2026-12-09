@@ -1,0 +1,48 @@
+=====================================================================================
+CARIESGUARD AI — PARTICIPANT-LEVEL FEATURE DATASET VALIDATION REPORT
+=====================================================================================
+Input Files Used:
+  - Demographics : dataset\DEMO_J.xpt (9,254 rows)
+  - Questionnaire: dataset\OHQ_J.xpt (8,897 rows)
+  - Target Labels: data\processed\caries_labels.csv (7,772 rows)
+Output CSV File  : data\processed\caries_feature_dataset.csv
+-------------------------------------------------------------------------------------
+DATASET DIMENSIONS & TARGET DISTRIBUTION:
+  Final Participant Count      :  7,772
+  Positive Labels (Caries = 1) :  1,419 ( 18.26%)
+  Negative Labels (Caries = 0) :  6,353 ( 81.74%)
+  Missing Target Labels        :      0
+  Duplicate Participant (SEQN) : 0 (All 7,772 participants are unique individuals)
+  Identical Feature Vectors    : 156 (Normal occurrence across 7,772 participants with identical demographic/survey profiles)
+-------------------------------------------------------------------------------------
+FINAL DATASET COLUMNS:
+  Feature Predictors (8)       : RIDAGEYR, RIAGENDR, DMDHHSIZ, INDFMPIR, OHQ030, OHQ033, OHQ770, OHQ845
+  Target Column (1)            : caries_label
+  SEQN Status                  : Excluded from final model dataset (per specification)
+-------------------------------------------------------------------------------------
+FEATURE MISSINGNESS & SPECIAL CODE AUDIT:
+Feature      Description                            Missing    Percentage   Notes
+-------------------------------------------------------------------------------------
+RIDAGEYR     Age in years at screening (continuous)       0      0.00%     
+RIAGENDR     Gender (1=Male, 2=Female)                    0      0.00%     
+DMDHHSIZ     Total number of people in household (1-7)       0      0.00%     
+INDFMPIR     Ratio of family income to poverty (0-5.0)     941     12.11%     
+OHQ030       When did you last visit a dentist (1-7)      26      0.33%      [Includes 0 Refused, 24 Don't Know recoded to NaN]
+OHQ033       Main reason for last dental visit (1-5)     490      6.30%      [Includes 2 Refused, 21 Don't Know recoded to NaN]
+OHQ770       Past yr needed dental care but could not get (1-2)     471      6.06%      [Includes 0 Refused, 4 Don't Know recoded to NaN]
+OHQ845       Rate health of teeth and gums (1-5)          9      0.12%      [Includes 0 Refused, 7 Don't Know recoded to NaN]
+-------------------------------------------------------------------------------------
+STRUCTURAL SKIP PATTERN & CLINICAL AUDIT NOTES:
+  1. OHQ033 & OHQ770 Structural Skip Pattern:
+     Exactly 465 participants responded OHQ030 == 7 ('Never have been to dentist').
+     These participants legitimately skip OHQ033 ('Reason for last visit') and OHQ770 ('Needed care past year').
+     This is a structural questionnaire skip rather than missing data; they must not be silently imputed as negative.
+  2. Special Response Codes Recoded to NaN:
+     NHANES codes 7/77 (Refused) and 9/99 (Don't Know) are non-substantive answers.
+     They have been converted to NaN so algorithms do not treat them as high numeric values.
+  3. INDFMPIR Missingness:
+     941 participants (12.11%) lack family income-to-poverty ratio data.
+     This is the primary feature requiring imputation or missing-indicator handling during model training.
+  4. Zero Data Leakage Guarantee:
+     Zero examination variables from OHXDEN_J.xpt are present in this feature dataset.
+=====================================================================================

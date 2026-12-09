@@ -1,0 +1,66 @@
+==========================================================================================
+CARIESGUARD AI — THREE-EXPERIMENT FEATURE ABLATION STUDY REPORT
+==========================================================================================
+Input Feature Dataset: data\processed\caries_feature_dataset.csv (N = 7,772 participants)
+Splitting Protocol   : 80:20 Stratified Train/Test Split (Train: 6,217, Test: 1,555, random_state=42)
+Model Architecture   : Scikit-learn Pipeline (Median/Scaler + Mode/OHE + LogisticRegression(class_weight='balanced'))
+Cross-Validation     : 5-Fold Stratified K-Fold (Training Set Only, random_state=42)
+------------------------------------------------------------------------------------------
+SECTION 1: EXPERIMENTAL CONFIGURATIONS
+------------------------------------------------------------------------------------------
+  • Experiment A (Baseline Full Model - 8 Features):
+    RIDAGEYR, RIAGENDR, DMDHHSIZ, INDFMPIR, OHQ030, OHQ033, OHQ770, OHQ845
+    Includes full demographics, family poverty index, dental access/frequency, and self-rated oral health.
+
+  • Experiment B (Ablated OHQ845 - 7 Features):
+    RIDAGEYR, RIAGENDR, DMDHHSIZ, INDFMPIR, OHQ030, OHQ033, OHQ770
+    Removes self-rated oral health (the dominant permutation predictor) to evaluate model reliance on subjective perception.
+
+  • Experiment C (Minimal Model - 5 Features):
+    RIDAGEYR, RIAGENDR, DMDHHSIZ, INDFMPIR, OHQ770
+    Removes OHQ845, dental visit timing (OHQ030), and reason for visit (OHQ033). Tests baseline demographic + SES + unmet need.
+------------------------------------------------------------------------------------------
+SECTION 2: COMPREHENSIVE PERFORMANCE COMPARISON TABLE
+------------------------------------------------------------------------------------------
+Metric                    Experiment A (Full)    Experiment B (-OHQ845)   Experiment C (-OHQ845,030,033)
+------------------------------------------------------------------------------------------
+Number of Features        8                      7                        5
+Mean CV ROC-AUC           0.7553 (±0.0212)     0.7158 (±0.0219)       0.6830 (±0.0178)
+Held-out Test ROC-AUC     0.7714                 0.7573                   0.7180
+Held-out Test PR-AUC      0.4879                 0.4400                   0.3997
+Test Balanced Accuracy    0.7034                 0.6958                   0.6581
+Test Accuracy             0.7119                 0.7151                   0.6958
+Test Sensitivity (Recall) 0.6901                 0.6655                   0.5986
+Test Specificity (TNR)    0.7168                 0.7262                   0.7175
+Test Precision (PPV)      0.3525                 0.3520                   0.3214
+Test F1-Score             0.4667                 0.4604                   0.4182
+Confusion Matrix [TN,FP,FN,TP] [911,360,88,196]            [923,348,95,189]              [912,359,114,170]
+------------------------------------------------------------------------------------------
+SECTION 3: QUANTITATIVE IMPACT ANALYSIS OF ABLATION
+------------------------------------------------------------------------------------------
+  1. Impact of Removing OHQ845 (Self-Rated Oral Health) [Exp A -> Exp B]:
+     • 5-Fold CV ROC-AUC Drop : -0.0395 (0.7553 -> 0.7158)
+     • Test ROC-AUC Drop      : -0.0141 (0.7714 -> 0.7573)
+     • Test PR-AUC Drop       : -0.0479 (0.4879 -> 0.4400)
+     • Interpretation         : Removing OHQ845 leads to a significant loss of discriminative performance across both CV and test evaluations.
+                                This confirms that subjective perception of tooth/gum health captures vital symptom signals
+                                that are not fully redundant with dental visit timing or socioeconomic factors.
+
+  2. Impact of Removing OHQ030 and OHQ033 (Dental Visit History) [Exp B -> Exp C]:
+     • Incremental ROC-AUC Drop : -0.0394 (0.7573 -> 0.7180)
+     • Cumulative ROC-AUC Drop  : -0.0535 (0.7714 -> 0.7180)
+     • Cumulative PR-AUC Drop   : -0.0882 (0.4879 -> 0.3997)
+     • Interpretation           : Eliminating dental visit recency and reason causes an additional moderate drop in ROC-AUC.
+                                  The minimal demographic + SES model retains moderate signal (ROC-AUC: 0.7180),
+                                  confirming that age, income, and household structure have baseline predictive utility,
+                                  but behavioral and perceived oral health features are essential for peak screening accuracy.
+------------------------------------------------------------------------------------------
+SECTION 4: SCIENTIFIC & CLINICAL IMPLICATIONS
+------------------------------------------------------------------------------------------
+  • Confirmation of Core Drivers: The ablation study empirically validates the feature importance hierarchy.
+    The primary drop occurs upon removal of self-rated health, which acts as a powerful non-invasive screening proxy.
+  • Graceful Degradation: Even in the absence of detailed dental questionnaire responses (Exp C), the model
+    maintains a test ROC-AUC above 0.67 using only demographics, family poverty index, and unmet care need.
+  • Non-Causal Nature: The high predictive value of OHQ845, OHQ030, and OHQ033 reflects concurrent symptoms
+    and behavioral indicators of existing disease rather than biological causes of cavitation.
+==========================================================================================

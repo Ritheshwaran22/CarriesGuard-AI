@@ -1,0 +1,61 @@
+=====================================================================================
+CARIESGUARD AI — MACHINE LEARNING MODEL EVALUATION & VALIDATION REPORT
+=====================================================================================
+Task Description: Supervised Binary Classification of Existing Untreated Coronal Caries
+Target Column   : caries_label (1 = Untreated caries present, 0 = No untreated caries)
+Model Artifact  : models\best_caries_model.joblib
+Metadata File   : models\model_metadata.json
+-------------------------------------------------------------------------------------
+DATASET SPLIT & TARGET COHORT PROFILE:
+  Total Validated Cohort   : 7,772 participants
+  Train Set (80%)          : 6,217 participants (Negatives: 5,082, Positives: 1,135)
+  Held-out Test Set (20%)  : 1,555 participants (Negatives: 1,271, Positives: 284)
+  Stratification Strategy  : Preserved 18.26% positive class ratio across both splits
+-------------------------------------------------------------------------------------
+MODEL SELECTION VIA 5-FOLD STRATIFIED CROSS-VALIDATION (TRAINING SET ONLY):
+Model                      Mean ROC-AUC    Mean PR-AUC   Mean F1     Mean Recall   Mean Prec
+-------------------------------------------------------------------------------------
+Logistic Regression        0.7553 (±0.0212)  0.4207       0.4510      0.6643        0.3416
+Random Forest Classifier   0.7171 (±0.0257)  0.3601       0.2768      0.1956        0.4747
+-------------------------------------------------------------------------------------
+Selected Pipeline Model    : Logistic Regression (Highest CV ROC-AUC: 0.7553)
+-------------------------------------------------------------------------------------
+FINAL HELD-OUT TEST SET EVALUATION RESULTS (Single Pass, Threshold = 0.50):
+  • ROC-AUC Score          : 0.7714
+  • PR-AUC (Avg Precision) : 0.4879
+  • Accuracy               : 0.7119 (71.19%)
+  • Balanced Accuracy      : 0.7034 (70.34%)
+  • Sensitivity (Recall)   : 0.6901 (69.01%)
+  • Specificity (TNR)      : 0.7168 (71.68%)
+  • Precision (PPV)        : 0.3525 (35.25%)
+  • F1-Score               : 0.4667
+
+CONFUSION MATRIX (Test Set, N = 1,555):
+                   Predicted Negative (0)    Predicted Positive (1)
+  Actual Negative:          911 (TN)                   360 (FP)
+  Actual Positive:           88 (FN)                   196 (TP)
+
+DETAILED CLASSIFICATION REPORT:
+                         precision    recall  f1-score   support
+
+No Untreated Caries (0)     0.9119    0.7168    0.8026      1271
+   Untreated Caries (1)     0.3525    0.6901    0.4667       284
+
+               accuracy                         0.7119      1555
+              macro avg     0.6322    0.7034    0.6347      1555
+           weighted avg     0.8097    0.7119    0.7413      1555
+
+-------------------------------------------------------------------------------------
+CRITICAL METHODOLOGICAL & CLINICAL LIMITATIONS:
+  1. Nature of the Target:
+     The model classifies CURRENT, EXISTING untreated coronal caries at the time of examination.
+     It is NOT a prospective future cavity risk predictor (e.g. 1-year or 2-year incidence).
+  2. Cross-Sectional Survey Design:
+     NHANES is cross-sectional; associations reflect co-occurrence rather than longitudinal causality.
+  3. Unweighted Model Estimation:
+     NHANES complex survey weights (WTINT2YR, WTMEC2YR) were excluded to focus on unweighted statistical
+     pattern recognition. Parameter estimates are observational, not nationally weighted census estimates.
+  4. Clinical Validity & Readiness:
+     These findings reflect preliminary algorithmic feasibility. Performance on this benchmark does NOT
+     confer diagnostic clearance, clinical readiness, or generalizability to individual dental patients.
+=====================================================================================

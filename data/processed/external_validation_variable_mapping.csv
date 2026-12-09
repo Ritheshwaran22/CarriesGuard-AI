@@ -1,0 +1,13 @@
+"Variable_2017_2018","Variable_2015_2016","Component","Description","Coding_Differences","Compatibility_Status"
+"RIDAGEYR","RIDAGEYR","Demographics (DEMO)","Age in years at screening (continuous, 0-79, 80+ top-coded)","None. Identical continuous definition and top-coding at 80 years.","Directly Compatible"
+"RIAGENDR","RIAGENDR","Demographics (DEMO)","Gender (1=Male, 2=Female)","None. Identical binary encoding.","Directly Compatible"
+"DMDHHSIZ","DMDHHSIZ","Demographics (DEMO)","Total number of people in the household (1-6, 7=7 or more)","None. Identical categorical grouping and top-coding at 7+.","Directly Compatible"
+"INDFMPIR","INDFMPIR","Demographics (DEMO)","Ratio of family income to poverty guideline (continuous, 0.00-4.99, 5.00 top-coded)","None. Identical continuous definition and 5.00 top-coding.","Directly Compatible"
+"OHQ030","OHQ030","Oral Health Questionnaire (OHQ)","Time since last dental visit (1-6, 7=Never, 77=Refused, 99=Don't know)","None. Identical 7-level question text, response codes, and missing/refusal codes.","Directly Compatible"
+"OHQ033","OHQ033","Oral Health Questionnaire (OHQ)","Main reason for last dental visit (1-5, 7=Refused, 9=Don't know)","None. Identical response codes and identical structural skip (blank when OHQ030=7).","Directly Compatible"
+"OHQ770","OHQ770","Oral Health Questionnaire (OHQ)","Couldn't get dental care when needed past year (1=Yes, 2=No, 7=Refused, 9=Don't know)","None. Identical binary response codes, refusal codes, and structural skip logic.","Directly Compatible"
+"OHQ845","OHQ845","Oral Health Questionnaire (OHQ)","Self-rated oral health of teeth & gums (1=Excellent to 5=Poor, 7=Refused, 9=Don't know)","None. Identical 5-point Likert scale, question wording, and special codes.","Directly Compatible"
+"OHDDESTS","OHDDESTS","Dentition Exam (OHXDEN)","Dentition examination status code (1=Complete, 2=Partial, 3=Not done)","None. Identical status codes and exam completion criteria.","Directly Compatible"
+"OHX02CTC - OHX31CTC","OHX02CTC - OHX31CTC","Dentition Exam (OHXDEN)","Coronal caries tooth condition assessment across 28 non-third-molar teeth","None. Identical diagnostic codes ('K'=primary caries, 'Z'=permanent caries, 'Y'=unassessable).","Directly Compatible"
+"caries_label (Target)","caries_label (Target)","Derived Target","Participant-level binary indicator for existing untreated coronal caries","None. Identical label logic: 1 if any tooth has 'K' or 'Z'; 0 if complete and sound; exclude partial/uncertain.","Directly Compatible"
+

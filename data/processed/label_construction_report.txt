@@ -1,0 +1,23 @@
+================================================================================
+CARIESGUARD AI — UNTREATED CORONAL CARIES LABEL VALIDATION REPORT
+================================================================================
+Source Dataset File                       : dataset\OHXDEN_J.xpt
+Output Target CSV                         : data\processed\caries_labels.csv
+--------------------------------------------------------------------------------
+PARTICIPANT FILTERING & ACCOUNTING:
+  Total original participants             :  8,366
+  Participants with completed exam        :  8,100 ( 96.82%)
+  Excluded due to incomplete exam         :    266 (  3.18%)
+  Excluded due to uncertain tooth values  :    328 (  3.92%)
+--------------------------------------------------------------------------------
+FINAL TARGET LABEL DISTRIBUTION:
+  Number labelled 1 (Untreated Caries)    :  1,419 ( 18.26%)
+  Number labelled 0 (No Untreated Caries) :  6,353 ( 81.74%)
+  Total final labelled participants       :  7,772 ( 92.90% of original)
+--------------------------------------------------------------------------------
+INTEGRITY & DATA QUALITY CHECKS:
+  No participant appears more than once   : PASSED (Unique SEQN)
+  Duplicate SEQN count                    : 0
+  No missing labels remain                : PASSED (0 missing)
+  Output CSV columns                      : ['SEQN', 'caries_label']
+================================================================================

@@ -1,0 +1,89 @@
+{
+  "model_name": "Logistic Regression",
+  "task": "binary_classification_untreated_coronal_caries",
+  "target_definition": "1 = Existing untreated coronal caries present; 0 = No untreated coronal caries identified",
+  "decision_threshold": 0.5,
+  "feature_schema": {
+    "numerical_features": [
+      "RIDAGEYR",
+      "INDFMPIR"
+    ],
+    "categorical_features": [
+      "RIAGENDR",
+      "DMDHHSIZ",
+      "OHQ030",
+      "OHQ033",
+      "OHQ770",
+      "OHQ845"
+    ],
+    "total_features": 8
+  },
+  "training_dataset": {
+    "source": "data\\processed\\caries_feature_dataset.csv",
+    "total_samples": 7772,
+    "train_samples": 6217,
+    "test_samples": 1555,
+    "train_class_distribution": {
+      "negative_0": 5082,
+      "positive_1": 1135
+    },
+    "test_class_distribution": {
+      "negative_0": 1271,
+      "positive_1": 284
+    }
+  },
+  "cross_validation_performance": {
+    "cv_strategy": "5-fold Stratified K-Fold",
+    "mean_roc_auc": 0.7552521295593967,
+    "models_evaluated": [
+      {
+        "Model": "Logistic Regression",
+        "Mean ROC-AUC": 0.7552521295593967,
+        "Std ROC-AUC": 0.021225691348455172,
+        "Mean PR-AUC": 0.4207212695374989,
+        "Std PR-AUC": 0.023436496125098388,
+        "Mean F1": 0.45100050967446553,
+        "Std F1": 0.015456687638437565,
+        "Mean Recall": 0.66431718061674,
+        "Std Recall": 0.03253953359051875,
+        "Mean Precision": 0.34160519501992737,
+        "Std Precision": 0.011785803089823741
+      },
+      {
+        "Model": "Random Forest Classifier",
+        "Mean ROC-AUC": 0.7171480769374414,
+        "Std ROC-AUC": 0.02572769980261626,
+        "Mean PR-AUC": 0.3601220190964973,
+        "Std PR-AUC": 0.02185470026661824,
+        "Mean F1": 0.2767978734063559,
+        "Std F1": 0.031149478404373616,
+        "Mean Recall": 0.19559471365638764,
+        "Std Recall": 0.025626501448896888,
+        "Mean Precision": 0.4747039802302961,
+        "Std Precision": 0.03477055007432611
+      }
+    ]
+  },
+  "held_out_test_performance": {
+    "accuracy": 0.7118971061093248,
+    "balanced_accuracy": 0.7034496514887911,
+    "roc_auc": 0.7714218038363938,
+    "pr_auc": 0.487878744140716,
+    "sensitivity_recall": 0.6901408450704225,
+    "specificity": 0.7167584579071598,
+    "precision": 0.35251798561151076,
+    "f1_score": 0.4666666666666667,
+    "confusion_matrix": {
+      "true_negatives": 911,
+      "false_positives": 360,
+      "false_negatives": 88,
+      "true_positives": 196
+    }
+  },
+  "limitations_and_ethics": [
+    "NHANES 2017-2018 is a cross-sectional observational survey.",
+    "The model classifies existing, concurrent untreated coronal caries, NOT future caries risk or incidence.",
+    "Complex survey weights (WTINT2YR, WTMEC2YR) were unweighted; model estimates population-level trends but does not represent formal design-based national point estimates.",
+    "Evaluated on single held-out test set; clinical validity, transportability, and generalizability to external clinical populations have not been established."
+  ]
+}

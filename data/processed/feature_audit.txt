@@ -1,0 +1,721 @@
+==========================================================================================
+CARIESGUARD AI — NHANES 2017–2018 CANDIDATE PREDICTOR FEATURE AUDIT
+==========================================================================================
+Source Files Audited:
+  1. Demographics Data           : dataset\DEMO_J.xpt (9,254 records, 46 variables)
+  2. Oral Health Questionnaire   : dataset\OHQ_J.xpt (8,897 records, 44 variables)
+  3. Validated Caries Labels CSV : data\processed\caries_labels.csv (7,772 participants)
+Output Audit File                : data\processed\feature_audit.txt
+
+CRITICAL DATA INTEGRITY & MODEL INTEGRITY DIRECTIVES:
+  [✓] Dental examination variables from OHXDEN_J.xpt are STRICTLY EXCLUDED to prevent data leakage.
+  [✓] Participant identifier (SEQN) is FLAGGED as an ID only and excluded from predictors.
+  [✓] Complex survey weights (WTINT2YR, WTMEC2YR) and variance units (SDMVPSU, SDMVSTRA) are FLAGGED.
+  [✓] Administrative constants and interview administration metadata are FLAGGED.
+  [✓] Conditional items with high structural missingness (>75-90%) are evaluated and FLAGGED.
+==========================================================================================
+
+------------------------------------------------------------------------------------------
+SECTION 1: HIGH-LEVEL VARIABLE CLASSIFICATION BREAKDOWN
+------------------------------------------------------------------------------------------
+  EXCLUDE_ADMIN            :  15 variables
+  EXCLUDE_SPARSE           :  12 variables
+  EXCLUDE_CONDITIONAL      :  11 variables
+  CANDIDATE_DEMO_SES       :   6 variables
+  CANDIDATE_DEMO_REF       :   5 variables
+  CANDIDATE_OHQ_CORE       :   4 variables
+  CANDIDATE_DEMO_CORE      :   4 variables
+  CANDIDATE_OHQ_ADULT      :   4 variables
+  EXCLUDE_CANCER_SCREEN    :   3 variables
+  REVIEW_REQUIRED          :   3 variables
+  CANDIDATE_OHQ_ADVICE     :   3 variables
+  CANDIDATE_DEMO_HH        :   3 variables
+  CANDIDATE_OHQ_QOL        :   3 variables
+  EXCLUDE_ID               :   2 variables
+  CANDIDATE_DEMO_ACCULT    :   2 variables
+  CANDIDATE_DEMO_EDUC      :   2 variables
+  EXCLUDE_DESIGN           :   2 variables
+  EXCLUDE_WEIGHT           :   2 variables
+  CANDIDATE_OHQ_FLUORIDE   :   2 variables
+  CANDIDATE_OHQ_HYGIENE    :   2 variables
+
+==========================================================================================
+SECTION 2: DEMOGRAPHICS DATASET (DEMO_J.xpt) — ALL 46 VARIABLES
+==========================================================================================
+Variable   Data Type Missing (Full)  Missing (Cohort)  Category               Description
+------------------------------------------------------------------------------------------------------------------------
+SEQN       int64     0 (0.0%)        0.0%              EXCLUDE_ID             Respondent sequence number
+           Sample: 9254 unique, sample: [93703, 93704, 93705, 93706, 93707, ...]
+           Audit Decision: Respondent sequence number (Participant identifier; not a feature)
+
+SDDSRVYR   float64   0 (0.0%)        0.0%              EXCLUDE_ADMIN          Data release cycle
+           Sample: 1 unique: [10]
+           Audit Decision: Administrative survey constant (Data release cycle)
+
+RIDSTATR   float64   0 (0.0%)        0.0%              EXCLUDE_ADMIN          Interview/Examination status
+           Sample: 2 unique: [2, 1]
+           Audit Decision: Administrative survey constant (Interview/Examination status)
+
+RIAGENDR   float64   0 (0.0%)        0.0%              CANDIDATE_DEMO_CORE    Gender
+           Sample: 2 unique: [2, 1]
+           Audit Decision: Core demographic feature: Gender (0% missing)
+
+RIDAGEYR   float64   0 (0.0%)        0.0%              CANDIDATE_DEMO_CORE    Age in years at screening
+           Sample: 81 unique, sample: [2, 66, 18, 13, 75, ...]
+           Audit Decision: Core demographic feature: Age in years at screening (0% missing)
+
+RIDAGEMN   float64   8,657 (93.5%)   97.3%             EXCLUDE_ADMIN          Age in months at screening - 0 to 24 mos
+           Sample: 25 unique, sample: [11, 21, 7, 19, 16, ...]
+           Audit Decision: Administrative exam timing / redundant age field (Age in months at screening - 0 to 24 mos)
+
+RIDRETH1   float64   0 (0.0%)        0.0%              CANDIDATE_DEMO_CORE    Race/Hispanic origin
+           Sample: 5 unique: [5, 3, 4, 1, 2]
+           Audit Decision: Core demographic feature: Race/Hispanic origin (0% missing)
+
+RIDRETH3   float64   0 (0.0%)        0.0%              CANDIDATE_DEMO_CORE    Race/Hispanic origin w/ NH Asian
+           Sample: 6 unique, sample: [6, 3, 4, 7, 1, ...]
+           Audit Decision: Core demographic feature: Race/Hispanic origin w/ NH Asian (0% missing)
+
+RIDEXMON   float64   550 (5.9%)      0.0%              EXCLUDE_ADMIN          Six month time period
+           Sample: 2 unique: [2, 1]
+           Audit Decision: Administrative exam timing / redundant age field (Six month time period)
+
+RIDEXAGM   float64   5,821 (62.9%)   61.0%             EXCLUDE_ADMIN          Age in months at exam - 0 to 19 years
+           Sample: 240 unique, sample: [27, 33, 222, 158, 13, ...]
+           Audit Decision: Administrative exam timing / redundant age field (Age in months at exam - 0 to 19 years)
+
+DMQMILIZ   float64   3,250 (35.1%)   33.9%             REVIEW_REQUIRED        Served active duty in US Armed Forces
+           Sample: 4 unique: [2, 1, 7, 9]
+           Audit Decision: Further review required (Served active duty in US Armed Forces)
+
+DMQADFC    float64   8,693 (93.9%)   94.0%             EXCLUDE_SPARSE         Served in a foreign country
+           Sample: 3 unique: [1, 2, 7]
+           Audit Decision: High missingness (93.9%): conditional on military/foreign-born/pregnancy
+
+DMDBORN4   float64   0 (0.0%)        0.0%              CANDIDATE_DEMO_ACCULT  Country of birth
+           Sample: 4 unique: [1, 2, 99, 77]
+           Audit Decision: Demographic / citizenship feature: Country of birth
+
+DMDCITZN   float64   3 (0.0%)        0.0%              CANDIDATE_DEMO_ACCULT  Citizenship status
+           Sample: 4 unique: [1, 2, 7, 9]
+           Audit Decision: Demographic / citizenship feature: Citizenship status
+
+DMDYRSUS   float64   7,306 (78.9%)   78.7%             EXCLUDE_SPARSE         Length of time in US
+           Sample: 11 unique, sample: [7, 6, 5, 8, 9, ...]
+           Audit Decision: High missingness (78.9%): conditional on military/foreign-born/pregnancy
+
+DMDEDUC3   float64   6,948 (75.1%)   72.8%             CANDIDATE_DEMO_EDUC    Education level - Children/Youth 6-19
+           Sample: 17 unique, sample: [15, 6, 12, 2, 5, ...]
+           Audit Decision: Education level (Education level - Children/Youth 6-19) - age stratified (adults 20+ vs youth 6-19)
+
+DMDEDUC2   float64   3,685 (39.8%)   39.1%             CANDIDATE_DEMO_EDUC    Education level - Adults 20+
+           Sample: 7 unique, sample: [2, 1, 4, 5, 3, ...]
+           Audit Decision: Education level (Education level - Adults 20+) - age stratified (adults 20+ vs youth 6-19)
+
+DMDMARTL   float64   3,685 (39.8%)   39.1%             CANDIDATE_DEMO_SES     Marital status
+           Sample: 7 unique, sample: [3, 1, 2, 5, 6, ...]
+           Audit Decision: Marital status (Marital status) - adults 20+
+
+RIDEXPRG   float64   8,144 (88.0%)   87.3%             EXCLUDE_SPARSE         Pregnancy status at exam
+           Sample: 3 unique: [2, 3, 1]
+           Audit Decision: High missingness (88.0%): conditional on military/foreign-born/pregnancy
+
+SIALANG    float64   0 (0.0%)        0.0%              EXCLUDE_ADMIN          Language of SP Interview
+           Sample: 2 unique: [1, 2]
+           Audit Decision: Survey interview methodology / language administration (Language of SP Interview)
+
+SIAPROXY   float64   0 (0.0%)        0.0%              EXCLUDE_ADMIN          Proxy used in SP Interview?
+           Sample: 2 unique: [1, 2]
+           Audit Decision: Survey interview methodology / language administration (Proxy used in SP Interview?)
+
+SIAINTRP   float64   0 (0.0%)        0.0%              EXCLUDE_ADMIN          Interpreter used in SP Interview?
+           Sample: 2 unique: [2, 1]
+           Audit Decision: Survey interview methodology / language administration (Interpreter used in SP Interview?)
+
+FIALANG    float64   474 (5.1%)      4.2%              EXCLUDE_ADMIN          Language of Family Interview
+           Sample: 2 unique: [1, 2]
+           Audit Decision: Survey interview methodology / language administration (Language of Family Interview)
+
+FIAPROXY   float64   474 (5.1%)      4.2%              EXCLUDE_ADMIN          Proxy used in Family Interview?
+           Sample: 2 unique: [2, 1]
+           Audit Decision: Survey interview methodology / language administration (Proxy used in Family Interview?)
+
+FIAINTRP   float64   474 (5.1%)      4.2%              EXCLUDE_ADMIN          Interpreter used in Family Interview?
+           Sample: 2 unique: [2, 1]
+           Audit Decision: Survey interview methodology / language administration (Interpreter used in Family Interview?)
+
+MIALANG    float64   2,570 (27.8%)   20.0%             EXCLUDE_ADMIN          Language of MEC Interview
+           Sample: 2 unique: [1, 2]
+           Audit Decision: Survey interview methodology / language administration (Language of MEC Interview)
+
+MIAPROXY   float64   2,570 (27.8%)   20.0%             EXCLUDE_ADMIN          Proxy used in MEC Interview?
+           Sample: 2 unique: [2, 1]
+           Audit Decision: Survey interview methodology / language administration (Proxy used in MEC Interview?)
+
+MIAINTRP   float64   2,570 (27.8%)   20.0%             EXCLUDE_ADMIN          Interpreter used in MEC Interview?
+           Sample: 2 unique: [2, 1]
+           Audit Decision: Survey interview methodology / language administration (Interpreter used in MEC Interview?)
+
+AIALANGA   float64   4,277 (46.2%)   40.2%             EXCLUDE_ADMIN          Language of ACASI Interview
+           Sample: 3 unique: [1, 3, 2]
+           Audit Decision: Survey interview methodology / language administration (Language of ACASI Interview)
+
+DMDHHSIZ   float64   0 (0.0%)        0.0%              CANDIDATE_DEMO_SES     Total number of people in the Household
+           Sample: 7 unique, sample: [5, 4, 1, 7, 2, ...]
+           Audit Decision: Socioeconomic / household feature: Total number of people in the Household
+
+DMDFMSIZ   float64   0 (0.0%)        0.0%              CANDIDATE_DEMO_SES     Total number of people in the Family
+           Sample: 7 unique, sample: [5, 4, 1, 7, 2, ...]
+           Audit Decision: Socioeconomic / household feature: Total number of people in the Family
+
+DMDHHSZA   float64   0 (0.0%)        0.0%              CANDIDATE_DEMO_HH      # of children 5 years or younger in HH
+           Sample: 4 unique: [3, 2, 0, 1]
+           Audit Decision: Household composition by age bracket (# of children 5 years or younger in HH)
+
+DMDHHSZB   float64   0 (0.0%)        0.0%              CANDIDATE_DEMO_HH      # of children 6-17 years old in HH
+           Sample: 4 unique: [0, 3, 2, 1]
+           Audit Decision: Household composition by age bracket (# of children 6-17 years old in HH)
+
+DMDHHSZE   float64   0 (0.0%)        0.0%              CANDIDATE_DEMO_HH      # of adults 60 years or older in HH
+           Sample: 4 unique: [0, 1, 2, 3]
+           Audit Decision: Household composition by age bracket (# of adults 60 years or older in HH)
+
+DMDHRGND   float64   0 (0.0%)        0.0%              CANDIDATE_DEMO_REF     HH ref person's gender
+           Sample: 2 unique: [1, 2]
+           Audit Decision: Household reference person characteristics (HH ref person's gender)
+
+DMDHRAGZ   float64   0 (0.0%)        0.0%              CANDIDATE_DEMO_REF     HH ref person's age in years
+           Sample: 4 unique: [2, 4, 3, 1]
+           Audit Decision: Household reference person characteristics (HH ref person's age in years)
+
+DMDHREDZ   float64   490 (5.3%)      4.7%              CANDIDATE_DEMO_REF     HH ref person's education level
+           Sample: 3 unique: [3, 1, 2]
+           Audit Decision: Household reference person characteristics (HH ref person's education level)
+
+DMDHRMAZ   float64   191 (2.1%)      2.0%              CANDIDATE_DEMO_REF     HH ref person's marital status
+           Sample: 3 unique: [1, 2, 3]
+           Audit Decision: Household reference person characteristics (HH ref person's marital status)
+
+DMDHSEDZ   float64   4,503 (48.7%)   48.0%             CANDIDATE_DEMO_REF     HH ref person's spouse's education level
+           Sample: 3 unique: [3, 2, 1]
+           Audit Decision: Household reference person characteristics (HH ref person's spouse's education level)
+
+WTINT2YR   float64   0 (0.0%)        0.0%              EXCLUDE_WEIGHT         Full sample 2 year interview weight
+           Sample: 8059 unique, sample: [9246.49, 37338.77, 8614.57, 8548.63, 6769.34, ...]
+           Audit Decision: NHANES sampling weight (Must not be used as an independent ML feature)
+
+WTMEC2YR   float64   0 (0.0%)        0.0%              EXCLUDE_WEIGHT         Full sample 2 year MEC exam weight
+           Sample: 7715 unique, sample: [8539.73, 42566.61, 8338.42, 8723.44, 7064.61, ...]
+           Audit Decision: NHANES sampling weight (Must not be used as an independent ML feature)
+
+SDMVPSU    float64   0 (0.0%)        0.0%              EXCLUDE_DESIGN         Masked variance pseudo-PSU
+           Sample: 2 unique: [2, 1]
+           Audit Decision: Primary sampling unit / stratum for complex survey variance estimation
+
+SDMVSTRA   float64   0 (0.0%)        0.0%              EXCLUDE_DESIGN         Masked variance pseudo-stratum
+           Sample: 15 unique, sample: [145, 143, 134, 138, 136, ...]
+           Audit Decision: Primary sampling unit / stratum for complex survey variance estimation
+
+INDHHIN2   float64   491 (5.3%)      4.4%              CANDIDATE_DEMO_SES     Annual household income
+           Sample: 16 unique, sample: [15, 3, 10, 6, 2, ...]
+           Audit Decision: Socioeconomic / household feature: Annual household income
+
+INDFMIN2   float64   474 (5.1%)      4.2%              CANDIDATE_DEMO_SES     Annual family income
+           Sample: 16 unique, sample: [15, 3, 10, 6, 2, ...]
+           Audit Decision: Socioeconomic / household feature: Annual family income
+
+INDFMPIR   float64   1,231 (13.3%)   12.1%             CANDIDATE_DEMO_SES     Ratio of family income to poverty
+           Sample: 445 unique, sample: [5, 0.82, 1.88, 1.63, 0.41, ...]
+           Audit Decision: Socioeconomic / household feature: Ratio of family income to poverty
+
+==========================================================================================
+SECTION 3: ORAL HEALTH QUESTIONNAIRE (OHQ_J.xpt) — ALL 44 VARIABLES
+==========================================================================================
+Variable   Data Type Missing (Full)  Missing (Cohort)  Category               Description
+------------------------------------------------------------------------------------------------------------------------
+SEQN       int64     0 (0.0%)        0.0%              EXCLUDE_ID             Respondent sequence number
+           Sample: 8897 unique, sample: [93703, 93704, 93705, 93706, 93707, ...]
+           Audit Decision: Respondent sequence number (Participant identifier; not a feature)
+
+OHQ030     float64   2 (0.0%)        0.0%              CANDIDATE_OHQ_CORE     When did you last visit a dentist
+           Sample: 8 unique, sample: [7, 1, 2, 3, 6, ...]
+           Audit Decision: High-coverage oral health feature: When did you last visit a dentist (<6% missing)
+
+OHQ033     float64   526 (5.9%)      6.0%              CANDIDATE_OHQ_CORE     Main reason for last dental visit
+           Sample: 7 unique, sample: [2, 1, 4, 3, 5, ...]
+           Audit Decision: High-coverage oral health feature: Main reason for last dental visit (<6% missing)
+
+OHQ770     float64   526 (5.9%)      6.0%              CANDIDATE_OHQ_CORE     Past yr need dental but couldn't get it
+           Sample: 3 unique: [2, 1, 9]
+           Audit Decision: High-coverage oral health feature: Past yr need dental but couldn't get it (<6% missing)
+
+OHQ780A    float64   7,999 (89.9%)   89.9%             EXCLUDE_CONDITIONAL    Could not afford the cost
+           Sample: 2 unique: [10, 99]
+           Audit Decision: Conditional sub-question on why couldn't get care (89.9% missing, only if OHQ770=1)
+
+OHQ780B    float64   8,809 (99.0%)   99.0%             EXCLUDE_CONDITIONAL    Did not want to spend the money
+           Sample: 1 unique: [11]
+           Audit Decision: Conditional sub-question on why couldn't get care (99.0% missing, only if OHQ770=1)
+
+OHQ780C    float64   8,501 (95.5%)   95.5%             EXCLUDE_CONDITIONAL    Insurance did not cover procedures
+           Sample: 1 unique: [12]
+           Audit Decision: Conditional sub-question on why couldn't get care (95.5% missing, only if OHQ770=1)
+
+OHQ780D    float64   8,834 (99.3%)   99.2%             EXCLUDE_CONDITIONAL    Dental office is too far away
+           Sample: 1 unique: [13]
+           Audit Decision: Conditional sub-question on why couldn't get care (99.3% missing, only if OHQ770=1)
+
+OHQ780E    float64   8,855 (99.5%)   99.5%             EXCLUDE_CONDITIONAL    Office not open at convenient time
+           Sample: 1 unique: [14]
+           Audit Decision: Conditional sub-question on why couldn't get care (99.5% missing, only if OHQ770=1)
+
+OHQ780F    float64   8,882 (99.8%)   99.8%             EXCLUDE_CONDITIONAL    Another dentist recommended not doing it
+           Sample: 1 unique: [15]
+           Audit Decision: Conditional sub-question on why couldn't get care (99.8% missing, only if OHQ770=1)
+
+OHQ780G    float64   8,801 (98.9%)   98.9%             EXCLUDE_CONDITIONAL    Afraid or do not like dentists
+           Sample: 1 unique: [16]
+           Audit Decision: Conditional sub-question on why couldn't get care (98.9% missing, only if OHQ770=1)
+
+OHQ780H    float64   8,804 (99.0%)   99.0%             EXCLUDE_CONDITIONAL    Unable to take time off from work
+           Sample: 1 unique: [17]
+           Audit Decision: Conditional sub-question on why couldn't get care (99.0% missing, only if OHQ770=1)
+
+OHQ780I    float64   8,809 (99.0%)   99.0%             EXCLUDE_CONDITIONAL    Too busy
+           Sample: 1 unique: [18]
+           Audit Decision: Conditional sub-question on why couldn't get care (99.0% missing, only if OHQ770=1)
+
+OHQ780J    float64   8,806 (99.0%)   99.0%             EXCLUDE_CONDITIONAL    Expected dental problems to go away
+           Sample: 1 unique: [19]
+           Audit Decision: Conditional sub-question on why couldn't get care (99.0% missing, only if OHQ770=1)
+
+OHQ780K    float64   8,739 (98.2%)   98.2%             EXCLUDE_CONDITIONAL    Other reason could not get dental care
+           Sample: 1 unique: [20]
+           Audit Decision: Conditional sub-question on why couldn't get care (98.2% missing, only if OHQ770=1)
+
+OHQ555G    float64   6,638 (74.6%)   73.4%             REVIEW_REQUIRED        Age started brushing teeth
+           Sample: 3 unique: [1, 9, 2]
+           Audit Decision: Further review required (Age started brushing teeth)
+
+OHQ555Q    float64   6,670 (75.0%)   73.8%             REVIEW_REQUIRED        Age started brushing teeth
+           Sample: 27 unique, sample: [3, 1, 9, 6, 11, ...]
+           Audit Decision: Further review required (Age started brushing teeth)
+
+OHQ555U    float64   6,673 (75.0%)   73.8%             EXCLUDE_SPARSE         Age started brushing teeth
+           Sample: 2 unique: [2, 1]
+           Audit Decision: High missingness (75.0%): age-restricted milestone or conditional item
+
+OHQ560G    float64   6,673 (75.0%)   73.8%             EXCLUDE_SPARSE         Age started using toothpaste
+           Sample: 3 unique: [1, 2, 9]
+           Audit Decision: High missingness (75.0%): age-restricted milestone or conditional item
+
+OHQ560Q    float64   6,684 (75.1%)   73.9%             EXCLUDE_SPARSE         Age started using toothpaste
+           Sample: 30 unique, sample: [3, 1, 9, 6, 2, ...]
+           Audit Decision: High missingness (75.1%): age-restricted milestone or conditional item
+
+OHQ560U    float64   6,689 (75.2%)   74.0%             EXCLUDE_SPARSE         Age started using toothpaste
+           Sample: 2 unique: [2, 1]
+           Audit Decision: High missingness (75.2%): age-restricted milestone or conditional item
+
+OHQ566     float64   6,638 (74.6%)   73.4%             CANDIDATE_OHQ_FLUORIDE Received Rx fluoride drops or tablets?
+           Sample: 3 unique: [1, 2, 9]
+           Audit Decision: Fluoride & toothpaste habits: Received Rx fluoride drops or tablets? (asked for children/youth 3-19)
+
+OHQ571Q    float64   8,652 (97.2%)   97.1%             EXCLUDE_SPARSE         Age started taking prescription fluoride
+           Sample: 19 unique, sample: [2, 9999, 3, 1, 14, ...]
+           Audit Decision: High missingness (97.2%): age-restricted milestone or conditional item
+
+OHQ571U    float64   8,662 (97.4%)   97.2%             EXCLUDE_SPARSE         Age started taking prescription fluoride
+           Sample: 2 unique: [2, 1]
+           Audit Decision: High missingness (97.4%): age-restricted milestone or conditional item
+
+OHQ576G    float64   8,662 (97.4%)   97.2%             EXCLUDE_SPARSE         Age stopped taking prescription fluoride
+           Sample: 3 unique: [2, 1, 9]
+           Audit Decision: High missingness (97.4%): age-restricted milestone or conditional item
+
+OHQ576Q    float64   8,666 (97.4%)   97.3%             EXCLUDE_SPARSE         Age stopped taking prescription fluoride
+           Sample: 21 unique, sample: [13, 8, 10, 3, 4, ...]
+           Audit Decision: High missingness (97.4%): age-restricted milestone or conditional item
+
+OHQ576U    float64   8,666 (97.4%)   97.3%             EXCLUDE_SPARSE         Age stopped taking prescription fluoride
+           Sample: 2 unique: [2, 1]
+           Audit Decision: High missingness (97.4%): age-restricted milestone or conditional item
+
+OHQ610     float64   5,538 (62.2%)   63.4%             CANDIDATE_OHQ_ADVICE   Told benefits of giving up cigarettes
+           Sample: 3 unique: [2, 1, 9]
+           Audit Decision: Professional counseling received: Told benefits of giving up cigarettes
+
+OHQ612     float64   5,538 (62.2%)   63.4%             CANDIDATE_OHQ_ADVICE   Told benefits of checking blood sugar
+           Sample: 3 unique: [2, 9, 1]
+           Audit Decision: Professional counseling received: Told benefits of checking blood sugar
+
+OHQ614     float64   5,538 (62.2%)   63.4%             CANDIDATE_OHQ_ADVICE   Told importance of checking for cancer
+           Sample: 3 unique: [2, 1, 9]
+           Audit Decision: Professional counseling received: Told importance of checking for cancer
+
+OHQ620     float64   4,156 (46.7%)   48.6%             CANDIDATE_OHQ_QOL      How often last yr had aching in mouth?
+           Sample: 6 unique, sample: [5, 2, 3, 4, 1, ...]
+           Audit Decision: Oral health quality-of-life / aching symptom: How often last yr had aching in mouth? (asked ages 1+ or 16+)
+
+OHQ640     float64   4,156 (46.7%)   48.6%             CANDIDATE_OHQ_QOL      Last yr had diff w/ job because of mouth
+           Sample: 6 unique, sample: [5, 2, 4, 3, 1, ...]
+           Audit Decision: Oral health quality-of-life / aching symptom: Last yr had diff w/ job because of mouth (asked ages 1+ or 16+)
+
+OHQ680     float64   4,156 (46.7%)   48.6%             CANDIDATE_OHQ_QOL      Last yr embarrassed because of mouth
+           Sample: 6 unique, sample: [5, 2, 4, 3, 1, ...]
+           Audit Decision: Oral health quality-of-life / aching symptom: Last yr embarrassed because of mouth (asked ages 1+ or 16+)
+
+OHQ835     float64   4,156 (46.7%)   48.6%             CANDIDATE_OHQ_ADULT    Do you think you might have gum disease?
+           Sample: 3 unique: [2, 1, 9]
+           Audit Decision: Periodontal & flossing habits: Do you think you might have gum disease? (targeted to adults 30+; ~48% missing in full pop)
+
+OHQ845     float64   2 (0.0%)        0.0%              CANDIDATE_OHQ_CORE     Rate the health of your teeth and gums
+           Sample: 6 unique, sample: [1, 3, 2, 4, 5, ...]
+           Audit Decision: High-coverage oral health feature: Rate the health of your teeth and gums (<6% missing)
+
+OHQ848G    float64   6,047 (68.0%)   66.4%             CANDIDATE_OHQ_HYGIENE  # times you brush your teeth in 1 day?
+           Sample: 3 unique: [1, 3, 2]
+           Audit Decision: Toothbrushing frequency: # times you brush your teeth in 1 day? (age stratified)
+
+OHQ848Q    float64   6,106 (68.6%)   67.1%             CANDIDATE_OHQ_HYGIENE  # times you brush your teeth in 1 day?
+           Sample: 9 unique, sample: [2, 1, 4, 3, 5, ...]
+           Audit Decision: Toothbrushing frequency: # times you brush your teeth in 1 day? (age stratified)
+
+OHQ849     float64   6,069 (68.2%)   66.6%             CANDIDATE_OHQ_FLUORIDE How much toothpaste do you use?
+           Sample: 5 unique: [2, 1, 3, 4, 9]
+           Audit Decision: Fluoride & toothpaste habits: How much toothpaste do you use? (asked for children/youth 3-19)
+
+OHQ850     float64   4,156 (46.7%)   48.6%             CANDIDATE_OHQ_ADULT    Ever had treatment for gum disease?
+           Sample: 3 unique: [2, 1, 9]
+           Audit Decision: Periodontal & flossing habits: Ever had treatment for gum disease? (targeted to adults 30+; ~48% missing in full pop)
+
+OHQ860     float64   4,156 (46.7%)   48.6%             CANDIDATE_OHQ_ADULT    Ever been told of bone loss around teeth
+           Sample: 4 unique: [2, 9, 1, 7]
+           Audit Decision: Periodontal & flossing habits: Ever been told of bone loss around teeth (targeted to adults 30+; ~48% missing in full pop)
+
+OHQ870     float64   4,156 (46.7%)   48.6%             CANDIDATE_OHQ_ADULT    How many days use dental floss/device
+           Sample: 9 unique, sample: [2, 7, 0, 1, 3, ...]
+           Audit Decision: Periodontal & flossing habits: How many days use dental floss/device (targeted to adults 30+; ~48% missing in full pop)
+
+OHQ880     float64   4,156 (46.7%)   48.6%             EXCLUDE_CANCER_SCREEN  Oral cancer exam where Dr pulls tonge
+           Sample: 3 unique: [2, 1, 9]
+           Audit Decision: Oral cancer screening item: Oral cancer exam where Dr pulls tonge (not direct caries risk factor)
+
+OHQ895     float64   8,053 (90.5%)   91.0%             EXCLUDE_CANCER_SCREEN  When did you have oral/mouth cancer exam
+           Sample: 4 unique: [1, 2, 3, 9]
+           Audit Decision: Oral cancer screening item: When did you have oral/mouth cancer exam (not direct caries risk factor)
+
+OHQ900     float64   8,210 (92.3%)   92.7%             EXCLUDE_CANCER_SCREEN  What type of prof performed oral exam
+           Sample: 6 unique, sample: [3, 1, 4, 5, 2, ...]
+           Audit Decision: Oral cancer screening item: What type of prof performed oral exam (not direct caries risk factor)
+
+==========================================================================================
+SECTION 4: IDENTIFIED CANDIDATE PREDICTORS FOR DENTAL CARIES MODEL
+==========================================================================================
+A total of 40 variables across DEMO_J and OHQ_J are identified as clinically and statistically viable candidates:
+
+  • DEMO_J | RIAGENDR   : Gender
+    Missingness in Target Cohort: 0.0% | Values: 2 unique: [2, 1]
+    Clinical Relevance: Core demographic feature: Gender (0% missing)
+
+  • DEMO_J | RIDAGEYR   : Age in years at screening
+    Missingness in Target Cohort: 0.0% | Values: 81 unique, sample: [2, 66, 18, 13, 75, ...]
+    Clinical Relevance: Core demographic feature: Age in years at screening (0% missing)
+
+  • DEMO_J | RIDRETH1   : Race/Hispanic origin
+    Missingness in Target Cohort: 0.0% | Values: 5 unique: [5, 3, 4, 1, 2]
+    Clinical Relevance: Core demographic feature: Race/Hispanic origin (0% missing)
+
+  • DEMO_J | RIDRETH3   : Race/Hispanic origin w/ NH Asian
+    Missingness in Target Cohort: 0.0% | Values: 6 unique, sample: [6, 3, 4, 7, 1, ...]
+    Clinical Relevance: Core demographic feature: Race/Hispanic origin w/ NH Asian (0% missing)
+
+  • DEMO_J | DMDBORN4   : Country of birth
+    Missingness in Target Cohort: 0.0% | Values: 4 unique: [1, 2, 99, 77]
+    Clinical Relevance: Demographic / citizenship feature: Country of birth
+
+  • DEMO_J | DMDCITZN   : Citizenship status
+    Missingness in Target Cohort: 0.0% | Values: 4 unique: [1, 2, 7, 9]
+    Clinical Relevance: Demographic / citizenship feature: Citizenship status
+
+  • DEMO_J | DMDEDUC3   : Education level - Children/Youth 6-19
+    Missingness in Target Cohort: 72.8% | Values: 17 unique, sample: [15, 6, 12, 2, 5, ...]
+    Clinical Relevance: Education level (Education level - Children/Youth 6-19) - age stratified (adults 20+ vs youth 6-19)
+
+  • DEMO_J | DMDEDUC2   : Education level - Adults 20+
+    Missingness in Target Cohort: 39.1% | Values: 7 unique, sample: [2, 1, 4, 5, 3, ...]
+    Clinical Relevance: Education level (Education level - Adults 20+) - age stratified (adults 20+ vs youth 6-19)
+
+  • DEMO_J | DMDMARTL   : Marital status
+    Missingness in Target Cohort: 39.1% | Values: 7 unique, sample: [3, 1, 2, 5, 6, ...]
+    Clinical Relevance: Marital status (Marital status) - adults 20+
+
+  • DEMO_J | DMDHHSIZ   : Total number of people in the Household
+    Missingness in Target Cohort: 0.0% | Values: 7 unique, sample: [5, 4, 1, 7, 2, ...]
+    Clinical Relevance: Socioeconomic / household feature: Total number of people in the Household
+
+  • DEMO_J | DMDFMSIZ   : Total number of people in the Family
+    Missingness in Target Cohort: 0.0% | Values: 7 unique, sample: [5, 4, 1, 7, 2, ...]
+    Clinical Relevance: Socioeconomic / household feature: Total number of people in the Family
+
+  • DEMO_J | DMDHHSZA   : # of children 5 years or younger in HH
+    Missingness in Target Cohort: 0.0% | Values: 4 unique: [3, 2, 0, 1]
+    Clinical Relevance: Household composition by age bracket (# of children 5 years or younger in HH)
+
+  • DEMO_J | DMDHHSZB   : # of children 6-17 years old in HH
+    Missingness in Target Cohort: 0.0% | Values: 4 unique: [0, 3, 2, 1]
+    Clinical Relevance: Household composition by age bracket (# of children 6-17 years old in HH)
+
+  • DEMO_J | DMDHHSZE   : # of adults 60 years or older in HH
+    Missingness in Target Cohort: 0.0% | Values: 4 unique: [0, 1, 2, 3]
+    Clinical Relevance: Household composition by age bracket (# of adults 60 years or older in HH)
+
+  • DEMO_J | DMDHRGND   : HH ref person's gender
+    Missingness in Target Cohort: 0.0% | Values: 2 unique: [1, 2]
+    Clinical Relevance: Household reference person characteristics (HH ref person's gender)
+
+  • DEMO_J | DMDHRAGZ   : HH ref person's age in years
+    Missingness in Target Cohort: 0.0% | Values: 4 unique: [2, 4, 3, 1]
+    Clinical Relevance: Household reference person characteristics (HH ref person's age in years)
+
+  • DEMO_J | DMDHREDZ   : HH ref person's education level
+    Missingness in Target Cohort: 4.7% | Values: 3 unique: [3, 1, 2]
+    Clinical Relevance: Household reference person characteristics (HH ref person's education level)
+
+  • DEMO_J | DMDHRMAZ   : HH ref person's marital status
+    Missingness in Target Cohort: 2.0% | Values: 3 unique: [1, 2, 3]
+    Clinical Relevance: Household reference person characteristics (HH ref person's marital status)
+
+  • DEMO_J | DMDHSEDZ   : HH ref person's spouse's education level
+    Missingness in Target Cohort: 48.0% | Values: 3 unique: [3, 2, 1]
+    Clinical Relevance: Household reference person characteristics (HH ref person's spouse's education level)
+
+  • DEMO_J | INDHHIN2   : Annual household income
+    Missingness in Target Cohort: 4.4% | Values: 16 unique, sample: [15, 3, 10, 6, 2, ...]
+    Clinical Relevance: Socioeconomic / household feature: Annual household income
+
+  • DEMO_J | INDFMIN2   : Annual family income
+    Missingness in Target Cohort: 4.2% | Values: 16 unique, sample: [15, 3, 10, 6, 2, ...]
+    Clinical Relevance: Socioeconomic / household feature: Annual family income
+
+  • DEMO_J | INDFMPIR   : Ratio of family income to poverty
+    Missingness in Target Cohort: 12.1% | Values: 445 unique, sample: [5, 0.82, 1.88, 1.63, 0.41, ...]
+    Clinical Relevance: Socioeconomic / household feature: Ratio of family income to poverty
+
+  • OHQ_J | OHQ030     : When did you last visit a dentist
+    Missingness in Target Cohort: 0.0% | Values: 8 unique, sample: [7, 1, 2, 3, 6, ...]
+    Clinical Relevance: High-coverage oral health feature: When did you last visit a dentist (<6% missing)
+
+  • OHQ_J | OHQ033     : Main reason for last dental visit
+    Missingness in Target Cohort: 6.0% | Values: 7 unique, sample: [2, 1, 4, 3, 5, ...]
+    Clinical Relevance: High-coverage oral health feature: Main reason for last dental visit (<6% missing)
+
+  • OHQ_J | OHQ770     : Past yr need dental but couldn't get it
+    Missingness in Target Cohort: 6.0% | Values: 3 unique: [2, 1, 9]
+    Clinical Relevance: High-coverage oral health feature: Past yr need dental but couldn't get it (<6% missing)
+
+  • OHQ_J | OHQ566     : Received Rx fluoride drops or tablets?
+    Missingness in Target Cohort: 73.4% | Values: 3 unique: [1, 2, 9]
+    Clinical Relevance: Fluoride & toothpaste habits: Received Rx fluoride drops or tablets? (asked for children/youth 3-19)
+
+  • OHQ_J | OHQ610     : Told benefits of giving up cigarettes
+    Missingness in Target Cohort: 63.4% | Values: 3 unique: [2, 1, 9]
+    Clinical Relevance: Professional counseling received: Told benefits of giving up cigarettes
+
+  • OHQ_J | OHQ612     : Told benefits of checking blood sugar
+    Missingness in Target Cohort: 63.4% | Values: 3 unique: [2, 9, 1]
+    Clinical Relevance: Professional counseling received: Told benefits of checking blood sugar
+
+  • OHQ_J | OHQ614     : Told importance of checking for cancer
+    Missingness in Target Cohort: 63.4% | Values: 3 unique: [2, 1, 9]
+    Clinical Relevance: Professional counseling received: Told importance of checking for cancer
+
+  • OHQ_J | OHQ620     : How often last yr had aching in mouth?
+    Missingness in Target Cohort: 48.6% | Values: 6 unique, sample: [5, 2, 3, 4, 1, ...]
+    Clinical Relevance: Oral health quality-of-life / aching symptom: How often last yr had aching in mouth? (asked ages 1+ or 16+)
+
+  • OHQ_J | OHQ640     : Last yr had diff w/ job because of mouth
+    Missingness in Target Cohort: 48.6% | Values: 6 unique, sample: [5, 2, 4, 3, 1, ...]
+    Clinical Relevance: Oral health quality-of-life / aching symptom: Last yr had diff w/ job because of mouth (asked ages 1+ or 16+)
+
+  • OHQ_J | OHQ680     : Last yr embarrassed because of mouth
+    Missingness in Target Cohort: 48.6% | Values: 6 unique, sample: [5, 2, 4, 3, 1, ...]
+    Clinical Relevance: Oral health quality-of-life / aching symptom: Last yr embarrassed because of mouth (asked ages 1+ or 16+)
+
+  • OHQ_J | OHQ835     : Do you think you might have gum disease?
+    Missingness in Target Cohort: 48.6% | Values: 3 unique: [2, 1, 9]
+    Clinical Relevance: Periodontal & flossing habits: Do you think you might have gum disease? (targeted to adults 30+; ~48% missing in full pop)
+
+  • OHQ_J | OHQ845     : Rate the health of your teeth and gums
+    Missingness in Target Cohort: 0.0% | Values: 6 unique, sample: [1, 3, 2, 4, 5, ...]
+    Clinical Relevance: High-coverage oral health feature: Rate the health of your teeth and gums (<6% missing)
+
+  • OHQ_J | OHQ848G    : # times you brush your teeth in 1 day?
+    Missingness in Target Cohort: 66.4% | Values: 3 unique: [1, 3, 2]
+    Clinical Relevance: Toothbrushing frequency: # times you brush your teeth in 1 day? (age stratified)
+
+  • OHQ_J | OHQ848Q    : # times you brush your teeth in 1 day?
+    Missingness in Target Cohort: 67.1% | Values: 9 unique, sample: [2, 1, 4, 3, 5, ...]
+    Clinical Relevance: Toothbrushing frequency: # times you brush your teeth in 1 day? (age stratified)
+
+  • OHQ_J | OHQ849     : How much toothpaste do you use?
+    Missingness in Target Cohort: 66.6% | Values: 5 unique: [2, 1, 3, 4, 9]
+    Clinical Relevance: Fluoride & toothpaste habits: How much toothpaste do you use? (asked for children/youth 3-19)
+
+  • OHQ_J | OHQ850     : Ever had treatment for gum disease?
+    Missingness in Target Cohort: 48.6% | Values: 3 unique: [2, 1, 9]
+    Clinical Relevance: Periodontal & flossing habits: Ever had treatment for gum disease? (targeted to adults 30+; ~48% missing in full pop)
+
+  • OHQ_J | OHQ860     : Ever been told of bone loss around teeth
+    Missingness in Target Cohort: 48.6% | Values: 4 unique: [2, 9, 1, 7]
+    Clinical Relevance: Periodontal & flossing habits: Ever been told of bone loss around teeth (targeted to adults 30+; ~48% missing in full pop)
+
+  • OHQ_J | OHQ870     : How many days use dental floss/device
+    Missingness in Target Cohort: 48.6% | Values: 9 unique, sample: [2, 7, 0, 1, 3, ...]
+    Clinical Relevance: Periodontal & flossing habits: How many days use dental floss/device (targeted to adults 30+; ~48% missing in full pop)
+
+==========================================================================================
+SECTION 5: EXCLUDED VARIABLES AUDIT TRAIL (WHY THEY MUST NOT BE USED)
+==========================================================================================
+A total of 47 variables are explicitly flagged for exclusion:
+
+  [X] DEMO_J | SEQN       [EXCLUDE_ID]: Respondent sequence number
+      Reason: Respondent sequence number (Participant identifier; not a feature)
+
+  [X] DEMO_J | SDDSRVYR   [EXCLUDE_ADMIN]: Data release cycle
+      Reason: Administrative survey constant (Data release cycle)
+
+  [X] DEMO_J | RIDSTATR   [EXCLUDE_ADMIN]: Interview/Examination status
+      Reason: Administrative survey constant (Interview/Examination status)
+
+  [X] DEMO_J | RIDAGEMN   [EXCLUDE_ADMIN]: Age in months at screening - 0 to 24 mos
+      Reason: Administrative exam timing / redundant age field (Age in months at screening - 0 to 24 mos)
+
+  [X] DEMO_J | RIDEXMON   [EXCLUDE_ADMIN]: Six month time period
+      Reason: Administrative exam timing / redundant age field (Six month time period)
+
+  [X] DEMO_J | RIDEXAGM   [EXCLUDE_ADMIN]: Age in months at exam - 0 to 19 years
+      Reason: Administrative exam timing / redundant age field (Age in months at exam - 0 to 19 years)
+
+  [X] DEMO_J | DMQADFC    [EXCLUDE_SPARSE]: Served in a foreign country
+      Reason: High missingness (93.9%): conditional on military/foreign-born/pregnancy
+
+  [X] DEMO_J | DMDYRSUS   [EXCLUDE_SPARSE]: Length of time in US
+      Reason: High missingness (78.9%): conditional on military/foreign-born/pregnancy
+
+  [X] DEMO_J | RIDEXPRG   [EXCLUDE_SPARSE]: Pregnancy status at exam
+      Reason: High missingness (88.0%): conditional on military/foreign-born/pregnancy
+
+  [X] DEMO_J | SIALANG    [EXCLUDE_ADMIN]: Language of SP Interview
+      Reason: Survey interview methodology / language administration (Language of SP Interview)
+
+  [X] DEMO_J | SIAPROXY   [EXCLUDE_ADMIN]: Proxy used in SP Interview?
+      Reason: Survey interview methodology / language administration (Proxy used in SP Interview?)
+
+  [X] DEMO_J | SIAINTRP   [EXCLUDE_ADMIN]: Interpreter used in SP Interview?
+      Reason: Survey interview methodology / language administration (Interpreter used in SP Interview?)
+
+  [X] DEMO_J | FIALANG    [EXCLUDE_ADMIN]: Language of Family Interview
+      Reason: Survey interview methodology / language administration (Language of Family Interview)
+
+  [X] DEMO_J | FIAPROXY   [EXCLUDE_ADMIN]: Proxy used in Family Interview?
+      Reason: Survey interview methodology / language administration (Proxy used in Family Interview?)
+
+  [X] DEMO_J | FIAINTRP   [EXCLUDE_ADMIN]: Interpreter used in Family Interview?
+      Reason: Survey interview methodology / language administration (Interpreter used in Family Interview?)
+
+  [X] DEMO_J | MIALANG    [EXCLUDE_ADMIN]: Language of MEC Interview
+      Reason: Survey interview methodology / language administration (Language of MEC Interview)
+
+  [X] DEMO_J | MIAPROXY   [EXCLUDE_ADMIN]: Proxy used in MEC Interview?
+      Reason: Survey interview methodology / language administration (Proxy used in MEC Interview?)
+
+  [X] DEMO_J | MIAINTRP   [EXCLUDE_ADMIN]: Interpreter used in MEC Interview?
+      Reason: Survey interview methodology / language administration (Interpreter used in MEC Interview?)
+
+  [X] DEMO_J | AIALANGA   [EXCLUDE_ADMIN]: Language of ACASI Interview
+      Reason: Survey interview methodology / language administration (Language of ACASI Interview)
+
+  [X] DEMO_J | WTINT2YR   [EXCLUDE_WEIGHT]: Full sample 2 year interview weight
+      Reason: NHANES sampling weight (Must not be used as an independent ML feature)
+
+  [X] DEMO_J | WTMEC2YR   [EXCLUDE_WEIGHT]: Full sample 2 year MEC exam weight
+      Reason: NHANES sampling weight (Must not be used as an independent ML feature)
+
+  [X] DEMO_J | SDMVPSU    [EXCLUDE_DESIGN]: Masked variance pseudo-PSU
+      Reason: Primary sampling unit / stratum for complex survey variance estimation
+
+  [X] DEMO_J | SDMVSTRA   [EXCLUDE_DESIGN]: Masked variance pseudo-stratum
+      Reason: Primary sampling unit / stratum for complex survey variance estimation
+
+  [X] OHQ_J | SEQN       [EXCLUDE_ID]: Respondent sequence number
+      Reason: Respondent sequence number (Participant identifier; not a feature)
+
+  [X] OHQ_J | OHQ780A    [EXCLUDE_CONDITIONAL]: Could not afford the cost
+      Reason: Conditional sub-question on why couldn't get care (89.9% missing, only if OHQ770=1)
+
+  [X] OHQ_J | OHQ780B    [EXCLUDE_CONDITIONAL]: Did not want to spend the money
+      Reason: Conditional sub-question on why couldn't get care (99.0% missing, only if OHQ770=1)
+
+  [X] OHQ_J | OHQ780C    [EXCLUDE_CONDITIONAL]: Insurance did not cover procedures
+      Reason: Conditional sub-question on why couldn't get care (95.5% missing, only if OHQ770=1)
+
+  [X] OHQ_J | OHQ780D    [EXCLUDE_CONDITIONAL]: Dental office is too far away
+      Reason: Conditional sub-question on why couldn't get care (99.3% missing, only if OHQ770=1)
+
+  [X] OHQ_J | OHQ780E    [EXCLUDE_CONDITIONAL]: Office not open at convenient time
+      Reason: Conditional sub-question on why couldn't get care (99.5% missing, only if OHQ770=1)
+
+  [X] OHQ_J | OHQ780F    [EXCLUDE_CONDITIONAL]: Another dentist recommended not doing it
+      Reason: Conditional sub-question on why couldn't get care (99.8% missing, only if OHQ770=1)
+
+  [X] OHQ_J | OHQ780G    [EXCLUDE_CONDITIONAL]: Afraid or do not like dentists
+      Reason: Conditional sub-question on why couldn't get care (98.9% missing, only if OHQ770=1)
+
+  [X] OHQ_J | OHQ780H    [EXCLUDE_CONDITIONAL]: Unable to take time off from work
+      Reason: Conditional sub-question on why couldn't get care (99.0% missing, only if OHQ770=1)
+
+  [X] OHQ_J | OHQ780I    [EXCLUDE_CONDITIONAL]: Too busy
+      Reason: Conditional sub-question on why couldn't get care (99.0% missing, only if OHQ770=1)
+
+  [X] OHQ_J | OHQ780J    [EXCLUDE_CONDITIONAL]: Expected dental problems to go away
+      Reason: Conditional sub-question on why couldn't get care (99.0% missing, only if OHQ770=1)
+
+  [X] OHQ_J | OHQ780K    [EXCLUDE_CONDITIONAL]: Other reason could not get dental care
+      Reason: Conditional sub-question on why couldn't get care (98.2% missing, only if OHQ770=1)
+
+  [X] OHQ_J | OHQ555U    [EXCLUDE_SPARSE]: Age started brushing teeth
+      Reason: High missingness (75.0%): age-restricted milestone or conditional item
+
+  [X] OHQ_J | OHQ560G    [EXCLUDE_SPARSE]: Age started using toothpaste
+      Reason: High missingness (75.0%): age-restricted milestone or conditional item
+
+  [X] OHQ_J | OHQ560Q    [EXCLUDE_SPARSE]: Age started using toothpaste
+      Reason: High missingness (75.1%): age-restricted milestone or conditional item
+
+  [X] OHQ_J | OHQ560U    [EXCLUDE_SPARSE]: Age started using toothpaste
+      Reason: High missingness (75.2%): age-restricted milestone or conditional item
+
+  [X] OHQ_J | OHQ571Q    [EXCLUDE_SPARSE]: Age started taking prescription fluoride
+      Reason: High missingness (97.2%): age-restricted milestone or conditional item
+
+  [X] OHQ_J | OHQ571U    [EXCLUDE_SPARSE]: Age started taking prescription fluoride
+      Reason: High missingness (97.4%): age-restricted milestone or conditional item
+
+  [X] OHQ_J | OHQ576G    [EXCLUDE_SPARSE]: Age stopped taking prescription fluoride
+      Reason: High missingness (97.4%): age-restricted milestone or conditional item
+
+  [X] OHQ_J | OHQ576Q    [EXCLUDE_SPARSE]: Age stopped taking prescription fluoride
+      Reason: High missingness (97.4%): age-restricted milestone or conditional item
+
+  [X] OHQ_J | OHQ576U    [EXCLUDE_SPARSE]: Age stopped taking prescription fluoride
+      Reason: High missingness (97.4%): age-restricted milestone or conditional item
+
+  [X] OHQ_J | OHQ880     [EXCLUDE_CANCER_SCREEN]: Oral cancer exam where Dr pulls tonge
+      Reason: Oral cancer screening item: Oral cancer exam where Dr pulls tonge (not direct caries risk factor)
+
+  [X] OHQ_J | OHQ895     [EXCLUDE_CANCER_SCREEN]: When did you have oral/mouth cancer exam
+      Reason: Oral cancer screening item: When did you have oral/mouth cancer exam (not direct caries risk factor)
+
+  [X] OHQ_J | OHQ900     [EXCLUDE_CANCER_SCREEN]: What type of prof performed oral exam
+      Reason: Oral cancer screening item: What type of prof performed oral exam (not direct caries risk factor)

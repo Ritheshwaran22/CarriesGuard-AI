@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="8" fill="#0284c7"/>
+  <!-- Dental Tooth Silhouette -->
+  <path
+    d="M16 4C12.8 4 10 5.8 8.3 8.7C6.7 11.2 6.3 14.6 6.9 18.3C7.5 22.9 9.6 27.2 10.9 29.5C11.6 31.1 13.3 31.1 14.1 29.5C15.2 27.2 15.9 24.2 16 22.6C16.1 24.2 16.8 27.2 17.9 29.5C18.7 31.1 20.4 31.1 21.1 29.5C22.4 27.2 24.5 22.9 25.1 18.3C25.7 14.6 25.3 11.2 23.7 8.7C22 5.8 19.2 4 16 4Z"
+    fill="white"
+  />
+  <!-- Protective Enamel Shield Highlight -->
+  <path
+    d="M16 7.8C13.7 7.8 11.9 9.2 11.3 11.2C10.8 13.2 11.3 15.3 12.7 17.2C14.1 18.9 16 20.6 16 20.6C16 20.6 17.9 18.9 19.3 17.2C20.7 15.3 21.2 13.2 20.7 11.2C20.1 9.2 18.3 7.8 16 7.8Z"
+    fill="#0284c7"
+  />
+  <!-- Inner Guard Defense Line -->
+  <path
+    d="M16 10.2V16.5M13.5 13L16 15.3L18.5 13"
+    stroke="white"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
